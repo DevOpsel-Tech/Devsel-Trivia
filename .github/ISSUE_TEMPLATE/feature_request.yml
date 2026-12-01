@@ -1,0 +1,41 @@
+name: Propuesta de mejora
+description: Idea o funcionalidad nueva para el proyecto
+title: "[Mejora]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir la propuesta, comprueba que no exista ya una incidencia parecida.
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema resuelve?
+      description: Describe la necesidad o la limitación actual.
+    validations:
+      required: true
+
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: ¿Cómo te gustaría que funcionara?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Otras opciones que hayas valorado.
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Información adicional
+      description: Bocetos, ejemplos o referencias.
+    validations:
+      required: false

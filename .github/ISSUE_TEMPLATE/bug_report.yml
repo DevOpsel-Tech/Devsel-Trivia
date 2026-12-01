@@ -1,0 +1,45 @@
+name: Reporte de error
+description: Algo no funciona como debería
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por dedicar tiempo a reportarlo. Busca antes si ya existe una incidencia igual.
+
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción
+      description: ¿Qué ocurre y qué esperabas que ocurriera?
+    validations:
+      required: true
+
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Entro en ...
+        2. Pulo en ...
+        3. Veo ...
+    validations:
+      required: true
+
+  - type: input
+    id: entorno
+    attributes:
+      label: Entorno
+      description: Sistema operativo, navegador, versión de Node o commit.
+      placeholder: Windows 11 · Chrome 131 · commit 50bef00
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Información adicional
+      description: Capturas o logs. No incluyas claves, contraseñas ni datos personales.
+    validations:
+      required: false
