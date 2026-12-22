@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoginForm } from "./components/LoginForm";
 import { RegisterForm } from "./components/RegisterForm";
+import { RecoveryForm } from "./components/RecoveryForm";
 import { GameLobby } from "./components/GameLobby";
 import { GameRoom } from "./components/GameRoom";
 import ElectricBorder from "./components/ElectricBorder";
@@ -10,11 +11,13 @@ import FlyingButton from "./components/FlyingButton";
 import LetterGlitch from "./components/LetterGlitch";
 import SplitFlapText from "./components/SplitFlapText";
 
-type Screen = "welcome" | "home" | "register" | "login" | "lobby" | "room";
+type Screen = "welcome" | "home" | "register" | "login" | "forgot-password" | "reset-password" | "lobby" | "room";
 
 type AppRoute = { screen: Screen; gameId: number | null };
 
 function readRoute(): AppRoute {
+  if (window.location.hash.startsWith("#/reset-password")) return { screen: "reset-password", gameId: null };
+  if (window.location.hash === "#/forgot-password") return { screen: "forgot-password", gameId: null };
   const gameMatch = window.location.hash.match(/^#\/games\/(\d+)$/);
   if (gameMatch) return { screen: "room", gameId: Number(gameMatch[1]) };
   if (window.location.hash === "#/games")
@@ -32,6 +35,8 @@ function hashForRoute(screen: Screen, gameId: number | null) {
   if (screen === "lobby") return "#/games";
   if (screen === "room" && gameId) return `#/games/${gameId}`;
   if (screen === "login") return "#/login";
+  if (screen === "forgot-password") return "#/forgot-password";
+  if (screen === "reset-password") return "#/reset-password";
   if (screen === "register") return "#/register";
   if (screen === "home") return "#/home";
   return "#/";
@@ -123,6 +128,7 @@ function App() {
   const [initialRoute] = useState(() => readRoute());
   // Estado temporal para navegar sin instalar un router.
   const [screen, setScreen] = useState<Screen>(
+    initialRoute.screen === "reset-password" ? "reset-password" :
     restoredSession && ["lobby", "room"].includes(initialRoute.screen)
       ? initialRoute.screen
       : restoredSession
@@ -342,6 +348,7 @@ function App() {
   //Sección de acceso a crear cuenta, con sus inputs.
   if (screen !== "home") {
     const isRegister = screen === "register";
+    const isRecovery = screen === "forgot-password" || screen === "reset-password";
 
     return (
       <main className="relative isolate min-h-screen overflow-hidden bg-[#090909]/90 px-4 py-6 text-[#F8FAFC] sm:py-10">
@@ -364,24 +371,25 @@ function App() {
             </button>
 
             <p className="mt-8 text-sm font-bold text-[#A3E635]">
-              {isRegister ? "NUEVA CUENTA" : "BIENVENIDO DE NUEVO"}
+              {isRecovery ? "RECUPERAR ACCESO" : isRegister ? "NUEVA CUENTA" : "BIENVENIDO DE NUEVO"}
             </p>
 
             <h1 className="mt-3 text-3xl font-black">
-              {isRegister ? "Crea tu cuenta" : "Inicia sesión"}
+              {isRecovery ? "Recupera tu contraseña" : isRegister ? "Crea tu cuenta" : "Inicia sesión"}
             </h1>
 
-            {isRegister ? (
+            {isRecovery ? (
+              <RecoveryForm reset={screen === "reset-password"} onDone={(message) => { setLoginNotice(message); navigate("login", null, true); }} />
+            ) : isRegister ? (
               <RegisterForm
-                onRegistered={() => {
-                  setLoginNotice(
-                    "Cuenta creada. Inicia sesión para continuar.",
-                  );
+                onRegistered={(message) => {
+                  setLoginNotice(message);
                   navigate("login");
                 }}
               />
             ) : (
               <LoginForm
+                onForgotPassword={() => navigate("forgot-password")}
                 notice={loginNotice}
                 onLoggedIn={(response) => {
                   // Guardamos la sesión de la pestaña y la recuperamos tras F5.

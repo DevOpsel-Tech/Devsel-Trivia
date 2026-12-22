@@ -1,4 +1,4 @@
-﻿import { createServer } from "node:http";
+import { createServer } from "node:http";
 import { AddressInfo } from "node:net";
 import { io as Client, Socket } from "socket.io-client";
 import {
@@ -162,6 +162,33 @@ async function connectedClient(userId: number): Promise<AppClientSocket> {
 }
 
 describe("Socket.IO integración", () => {
+  it("libera las reservas cuando el usuario ya no existe", async () => {
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(null);
+    for (let i = 0; i < 9; i++) {
+      const client = registerClient(Client(`http://localhost:${port}`, {
+        auth: { token: tokenDe(73) }, forceNew: true, reconnection: false,
+      }) as AppClientSocket);
+      const error = await new Promise<Error>((resolve) => client.once("connect_error", resolve));
+      expect(error.message).toContain("Token inválido");
+    }
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({ id: 73, displayName: "Jugador" } as never);
+    expect((await connectedClient(73)).connected).toBe(true);
+  });
+  it("limita conexiones simultáneas y libera el hueco al desconectar", async () => {
+    const sockets: AppClientSocket[] = [];
+    for (let i = 0; i < 8; i++) sockets.push(await connectedClient(72));
+    const rejected = registerClient(Client(`http://localhost:${port}`, {
+      auth: { token: tokenDe(72) }, forceNew: true, reconnection: false,
+    }) as AppClientSocket);
+    const error = await new Promise<Error>((resolve) => rejected.once("connect_error", resolve));
+    expect(error.message).toContain("Demasiadas conexiones");
+    const serverSocket = ioServer.sockets.sockets.get(sockets[0].id!);
+    const disconnected = new Promise<void>((resolve) => serverSocket!.once("disconnect", () => resolve()));
+    sockets[0].disconnect();
+    await disconnected;
+    const replacement = await connectedClient(72);
+    expect(replacement.connected).toBe(true);
+  });
   it("rechaza conexión sin token", async () => {
     const socket = registerClient(
       Client(`http://localhost:${port}`) as AppClientSocket,

@@ -28,6 +28,9 @@ services:
       DATABASE_URL: "postgresql://${POSTGRES_USER:?Required}:${POSTGRES_PASSWORD:?Required}@postgres:5432/${POSTGRES_DB:?Required}"
       JWT_SECRET: ${JWT_SECRET:?Required}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?Required}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      RECOVERY_FROM_EMAIL: ${RECOVERY_FROM_EMAIL:-}
+      RECOVERY_FRONTEND_URL: ${RECOVERY_FRONTEND_URL:-}
     # Apply committed migrations before starting the API.
     command: ["sh", "-c", "npm run db:migrate:deploy && exec node dist/server.js"]
     depends_on:

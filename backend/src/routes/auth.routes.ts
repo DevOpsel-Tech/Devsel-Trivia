@@ -2,6 +2,8 @@
 // Agrupa todas las rutas relacionadas con la cuenta de usuario bajo /api/auth.
 // Datos: Entran con email/contraseña, salen con token JWT o mensajes de error.
 import { Router } from "express";
+import { forgotPassword, changePassword } from "../controllers/password-reset.js";
+import { recoveryRateLimit } from "../middlewares/recovery-rate-limit.js";
 // Importamos los controladores de registro e inicio de sesión.
 import {
   registerController,
@@ -21,3 +23,6 @@ authRouter.post("/register", registerRateLimit, registerController);
 // Valida credenciales, genera token JWT y devuelve datos del usuario.
 // Devuelve 200 con token, o 401 si las credenciales son inválidas.
 authRouter.post("/login", loginRateLimit, loginController);
+
+authRouter.post("/forgot-password", recoveryRateLimit, forgotPassword);
+authRouter.post("/reset-password", recoveryRateLimit, changePassword);

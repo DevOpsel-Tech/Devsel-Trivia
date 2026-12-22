@@ -20,8 +20,9 @@ export type LoginResponse = {
 type LoginFormProps = {
   notice?: string;
   onLoggedIn: (response: LoginResponse) => void;
+  onForgotPassword: () => void;
 };
-export function LoginForm({ notice, onLoggedIn }: LoginFormProps) {
+export function LoginForm({ notice, onLoggedIn, onForgotPassword }: LoginFormProps) {
   // El formulario mantiene email y contraseña mientras el usuario escribe.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -86,6 +87,8 @@ export function LoginForm({ notice, onLoggedIn }: LoginFormProps) {
         onChange={setPassword}
         autoComplete="current-password"
       />
+
+      <button type="button" onClick={onForgotPassword} className="text-sm text-[#A3E635] underline">¿Has olvidado tu contraseña?</button>
 
       {notice && (
         <p

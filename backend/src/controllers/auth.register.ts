@@ -3,32 +3,13 @@ import { registerUser } from "../services/auth.services.js";
 import { registerSchema } from "../schemas/register.schema.js";
 import { responderError } from "../errors/responderError.js";
 
-// Registra al usuario nuevo, valida y pide el hash al servicio; devuelve 201 o 409.
+// La misma respuesta para correos nuevos y existentes evita revelar cuentas.
 export async function registerController(req: Request, res: Response) {
-  // Validaremos el cuerpo con Zod; si fallase, dará error 400.
-  const resultadoValidacion = registerSchema.safeParse(req.body);
+  const validacion = registerSchema.safeParse(req.body);
+  if (!validacion.success) return responderError(res, "VALIDATION_ERROR");
 
-  if (!resultadoValidacion.success) {
-    return responderError(res, "VALIDATION_ERROR");
-  }
-
-  /* El servicio hará el hash, guarda el usuario y devuelve el id y el email,
-    o null si el email ya existe. */
-  const usuario = await registerUser(
-    resultadoValidacion.data.email, // email normalizado por zod, trim + minúsculas
-    resultadoValidacion.data.password, // tal cual lo escribe el usuario.
-    resultadoValidacion.data.displayName, // Nombre normalizado por Zod, sin espacios exteriores.
-  );
-
-  // Si el servicio devuelve null o email duplicado, error 409.
-  if (!usuario) {
-    return responderError(res, "EMAIL_ALREADY_EXISTS");
-  }
-
-  // Cuando el registro ha sido correcto, 201
-  return res.status(201).json({
-    id: usuario.id,
-    email: usuario.email,
-    displayName: usuario.displayName,
+  await registerUser(validacion.data.email, validacion.data.password, validacion.data.displayName);
+  return res.status(202).json({
+    message: "Si ya tienes una cuenta, inicia sesión. Si acabas de registrarte, inicia sesión con los datos que has elegido.",
   });
 }

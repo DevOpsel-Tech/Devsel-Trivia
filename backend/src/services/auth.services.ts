@@ -45,16 +45,11 @@ export async function loginUser(email: string, password: string) {
     where: { email },
   });
 
-  // Si el email no existe, no podemos iniciar sesión.
-  if (!user) {
-    return null;
-  }
+  // El hash fijo no pertenece a ninguna cuenta: evita omitir Argon2 si no existe el email.
+  const dummyHash = "$argon2id$v=19$m=65536,p=4,t=3$UnaWl4uxuCGjsb57XoJ24A$kHHFttF+++kq+t9XHC/7yEK8y12LOa9+OlpHtAgTjoc";
+  const passwordIsValid = await argon2.verify(user?.passwordHash ?? dummyHash, password);
 
-  // Comprobamos la contraseña recibida con el hash guardado.
-  const passwordIsValid = await argon2.verify(user.passwordHash, password);
-
-  // Si la contraseña no coincide, rechazamos el inicio de sesión.
-  if (!passwordIsValid) {
+  if (!user || !passwordIsValid) {
     return null;
   }
 
@@ -63,6 +58,7 @@ export async function loginUser(email: string, password: string) {
     id: user.id,
     email: user.email,
     displayName: user.displayName,
+    tokenVersion: user.tokenVersion,
   };
 }
 
