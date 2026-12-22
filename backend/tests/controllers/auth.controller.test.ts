@@ -163,12 +163,8 @@ describe("POST /api/auth/register", () => {
       password: "secreta123",
     });
 
-    expect(respuesta.status).toBe(201);
-    expect(respuesta.body).toEqual({
-      id: 7,
-      email: "ana@email.com",
-      displayName: "Ana",
-    });
+    expect(respuesta.status).toBe(202);
+    expect(respuesta.body.message).toContain("inicia sesión");
     // El controlador entrega al servicio el valor normalizado por Zod.
     expect(registerUser).toHaveBeenCalledWith(
       "ana@email.com",
@@ -201,21 +197,21 @@ describe("POST /api/auth/register", () => {
       password: "secreta123",
     });
 
-    expect(primerRegistro.status).toBe(201);
-    expect(segundoRegistro.status).toBe(201);
+    expect(primerRegistro.status).toBe(202);
+    expect(segundoRegistro.status).toBe(202);
 
-    expect(primerRegistro.body).toMatchObject({
-      id: 8,
-      email: "ana1@email.com",
-      displayName: "Ana",
-    });
-    expect(segundoRegistro.body).toMatchObject({
-      id: 9,
-      email: "ana2@email.com",
-      displayName: "Ana",
-    });
+    expect(primerRegistro.body).toEqual(segundoRegistro.body);
   });
 
+  it("responde igual al registrar un correo nuevo y uno existente", async () => {
+    vi.mocked(registerUser).mockResolvedValueOnce({ id: 7, email: "ana@email.com", displayName: "Ana" }).mockResolvedValueOnce(null);
+    const body = { displayName: "Ana", email: "ana@email.com", password: "secreta123" };
+    const nuevo = await request(app).post("/api/auth/register").send(body);
+    const existente = await request(app).post("/api/auth/register").send(body);
+    expect(nuevo.status).toBe(202);
+    expect(existente.status).toBe(nuevo.status);
+    expect(existente.body).toEqual(nuevo.body);
+  });
   it("limita el sexto registro de la misma IP con 429 y Retry-After", async () => {
     vi.mocked(registerUser).mockImplementation(async (email, _password, displayName) => ({
       id: 7,
@@ -228,7 +224,7 @@ describe("POST /api/auth/register", () => {
         .post("/api/auth/register")
         .set("X-Forwarded-For", "203.0.113.11")
         .send({ displayName: "Ana", email: `ana${intento}@email.com`, password: "secreta123" });
-      expect(respuesta.status).toBe(201);
+      expect(respuesta.status).toBe(202);
     }
 
     const limitada = await request(app)

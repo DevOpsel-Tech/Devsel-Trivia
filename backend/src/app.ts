@@ -602,12 +602,15 @@ app.use("/api/categories", categoryRouter);
  *           schema:
  *             $ref: "#/components/schemas/RegistroEntrada"
  *     responses:
- *       201:
- *         description: Usuario creado correctamente
+ *       202:
+ *         description: Solicitud procesada; la respuesta es igual para correos nuevos y existentes.
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/UsuarioPublico"
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
  *       400:
  *         description: Email inválido, contraseña corta o campos inesperados
  *         content:
@@ -618,16 +621,6 @@ app.use("/api/categories", categoryRouter);
  *               error:
  *                 code: VALIDATION_ERROR
  *                 message: Los datos enviados no son válidos
- *       409:
- *         description: El email ya está registrado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: "#/components/schemas/Error"
- *             example:
- *               error:
- *                 code: EMAIL_ALREADY_EXISTS
- *                 message: El email ya está registrado
  *       429:
  *         description: Demasiados intentos de registro desde esta IP. Reintenta cuando indique Retry-After.
  *         headers:

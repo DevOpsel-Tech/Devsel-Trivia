@@ -49,12 +49,14 @@ model user {
   // Nombre público; no es credencial y puede repetirse entre usuarios.
   displayName  String
   passwordHash String
+  tokenVersion Int @default(0)
   createdAt    DateTime     @default(now())
   role         Role         @default(USER)
   games        GamePlayer[]
   answers      Answer[]
   sentGameInvitations     GameInvitation[] @relation("GameInvitationSender")
   receivedGameInvitations GameInvitation[] @relation("GameInvitationReceiver")
+  passwordResetTokens PasswordResetToken[]
 }
 
 enum GameMode {
@@ -186,4 +188,16 @@ model Answer {
   // Responder dos veces la misma pregunta con el mismo usuario: imposible.
   // Es la última defensa frente a dos peticiones simultáneas.
   @@unique([gameQuestionId, userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    Int
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([expiresAt])
 }

@@ -4,14 +4,10 @@ import { useState, type FormEvent } from "react";
 import { apiRequest, ApiError } from "../api/http";
 import { PasswordField } from "./PasswordField";
 
-type RegisterResponse = {
-  id: number;
-  email: string;
-  displayName: string;
-};
+type RegisterResponse = { message: string };
 
 type RegisterFormProps = {
-  onRegistered: (email: string) => void;
+  onRegistered: (message: string) => void;
 };
 
 export function RegisterForm({ onRegistered }: RegisterFormProps) {
@@ -37,7 +33,7 @@ export function RegisterForm({ onRegistered }: RegisterFormProps) {
         method: "POST",
         body: { email, password, displayName: normalizedDisplayName },
       });
-      onRegistered(user.email);
+      onRegistered(user.message);
     } catch (requestError) {
       setError(
         requestError instanceof ApiError

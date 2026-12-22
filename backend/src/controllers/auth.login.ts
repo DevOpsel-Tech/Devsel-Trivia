@@ -35,7 +35,7 @@ export async function loginController(req: Request, res: Response) {
   }
 
   // Creamos un token que caduca en una hora.
-  const token = jwt.sign({}, jwtSecret, {
+  const token = jwt.sign({ tokenVersion: usuario.tokenVersion ?? 0 }, jwtSecret, {
     // Guardamos el ID del usuario como identidad del token.
     subject: String(usuario.id),
     expiresIn: "1h",

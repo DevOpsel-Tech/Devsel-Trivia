@@ -60,11 +60,11 @@ export async function authMiddleware(
     // Buscamos al usuario en la base de datos mediante su ID.
     const usuario = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true },
+      select: { id: true, tokenVersion: true },
     });
 
     // Si ya no existe, no permitimos el acceso.
-    if (!usuario) {
+    if (!usuario || (payload.tokenVersion ?? 0) !== (usuario.tokenVersion ?? 0)) {
       return responderMiddlewareError(res, "TOKEN_USER_MISSING");
     }
 

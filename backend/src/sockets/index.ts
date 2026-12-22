@@ -106,6 +106,9 @@ function validInviteId(inviteId: unknown): inviteId is string {
   );
 }
 
+// Reservas incluyen conexiones todavía autenticándose para evitar carreras.
+const socketReservations = new Map<number, number>();
+const MAX_SOCKETS_PER_USER = 8;
 export function initSockets(server: HttpServer): AppServer {
   io = new SocketIOServer<
     ClientToServerEvents,
@@ -162,21 +165,41 @@ export function initSockets(server: HttpServer): AppServer {
       return next(new Error("Token inválido o caducado"));
     }
 
+    const currentSockets = socketReservations.get(userId) ?? 0;
+    if (currentSockets >= MAX_SOCKETS_PER_USER) {
+      return next(new Error("Demasiadas conexiones simultáneas"));
+    }
+    socketReservations.set(userId, currentSockets + 1);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      socket.conn.off("close", release);
+      const remaining = (socketReservations.get(userId) ?? 1) - 1;
+      if (remaining <= 0) socketReservations.delete(userId);
+      else socketReservations.set(userId, remaining);
+    };
+    socket.conn.once("close", release);
+    socket.once("disconnect", release);
+
     try {
       const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: { id: true, displayName: true },
+        select: { id: true, displayName: true, tokenVersion: true },
       });
 
-      if (!user) {
+      if (!user || (payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+        release();
         return next(new Error("Token inválido o caducado"));
       }
 
       const occupiedIds = await findUsersInLiveMultiplayerGames([userId]);
+      if (released) return next(new Error("Conexión cerrada"));
       socket.data.userId = userId;
       socket.data.displayName = user.displayName;
       socket.data.presenceStatus = occupiedIds.has(userId) ? "IN_GAME" : "AVAILABLE";
       await socket.join(`user:${userId}`);
+      if (released) return next(new Error("Conexión cerrada"));
 
       const remainingMs = payload.exp * 1000 - now;
       const timeout = setTimeout(() => {
@@ -192,6 +215,7 @@ export function initSockets(server: HttpServer): AppServer {
 
       next();
     } catch (error) {
+      release();
       console.error("Error authenticating Socket.IO connection:", error);
       return next(new Error("No se pudo autenticar la conexión"));
     }
