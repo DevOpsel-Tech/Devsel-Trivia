@@ -14,20 +14,21 @@ import {
 } from "../controllers/game.controller.js";
 // Middleware de autenticación.
 import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { createGameRateLimit, joinGameRateLimit } from "../middlewares/game-rate-limit.middleware.js";
 
 // Router para partidas
 export const gameRouter = Router();
 
 // POST /api/games → crear partida (individual o multijugador según body)
 // Requiere autenticación. El cuerpo define el tipo de partida.
-gameRouter.post("/", authMiddleware, createGameController);
+gameRouter.post("/", authMiddleware, createGameRateLimit, createGameController);
 
 // DELETE /api/games/:id → eliminar una sala en espera (solo su creador)
 gameRouter.delete("/:id", authMiddleware, deleteGameController);
 
 // POST /api/games/join → unirse a una sala con código
 // Debe ir ANTES de /:id. Requiere autenticación.
-gameRouter.post("/join", authMiddleware, joinGameController);
+gameRouter.post("/join", authMiddleware, joinGameRateLimit, joinGameController);
 
 // POST /api/games/:id/start → iniciar la partida (solo creador)
 // Requiere autenticación y que el usuario sea el creador.

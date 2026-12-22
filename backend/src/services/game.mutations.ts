@@ -1,5 +1,6 @@
 /* Mutaciones de partidas: crean o modifican datos.
    Separadas de las consultas para que cada fichero tenga un propósito claro. */
+import { randomInt } from "node:crypto";
 import { prisma } from "../lib/prisma.js";
 import { ERRORES } from "../errors/errorCatalog.js";
 
@@ -36,7 +37,7 @@ export async function generarCodigoUnico(): Promise<string> {
   while (existe) {
     codigo = "";
     for (let i = 0; i < 6; i++) {
-      codigo += caracteres[Math.floor(Math.random() * caracteres.length)];
+      codigo += caracteres[randomInt(caracteres.length)];
     }
     // Comprobamos si ya existe en la base.
     const partida = await prisma.game.findUnique({ where: { code: codigo } });
