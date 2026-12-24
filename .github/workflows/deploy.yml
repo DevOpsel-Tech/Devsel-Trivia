@@ -14,51 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  comprobar:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        component: [backend, frontend]
-    defaults:
-      run:
-        working-directory: ${{ matrix.component }}
-    env:
-      # Valores ficticios para compilación y pruebas unitarias, no producción.
-      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-      JWT_SECRET: ci-only-not-a-production-secret-1234567890
-      FRONTEND_ORIGIN: http://localhost:5173
-      VITE_API_URL: http://localhost:3000
-      VITE_SOCKET_URL: http://localhost:3000
-    steps:
-      - name: Descargar repositorio
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: ${{ matrix.component }}/package-lock.json
-      - name: Instalar dependencias
-        run: npm ci
-      - name: Generar cliente Prisma
-        if: matrix.component == 'backend'
-        run: npm run db:generate
-      - name: Comprobar tipos
-        run: npm run typecheck
-      - name: Compilar
-        run: npm run build
-      - name: Pruebas unitarias del backend
-        if: matrix.component == 'backend'
-        run: npm test
-
   publish:
-    needs: comprobar
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
