@@ -88,6 +88,9 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ghcr.io/devopsel-tech/devsel-trivia-backend:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
@@ -98,6 +101,9 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ghcr.io/devopsel-tech/devsel-trivia-frontend:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           build-args: |
             VITE_API_URL=${{ vars.TRIVIA_PUBLIC_URL }}
             VITE_SOCKET_URL=${{ vars.TRIVIA_PUBLIC_URL }}
