@@ -7,7 +7,7 @@ No abras una incidencia pública para fallos de seguridad.
 Puedes hacerlo por cualquiera de estas vías:
 
 - **GitHub Security Advisories**:
-  [Reportar de forma privada](https://github.com/DevOpsel-Technology/Devsel-Trivia/security/advisories/new)
+  [Reportar de forma privada](https://github.com/DevOpsel-Tech/Devsel-Trivia/security/advisories/new)
 - **Correo**: [jlmn85@outlook.es](mailto:jlmn85@outlook.es)
 
 Incluye, si puedes:

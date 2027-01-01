@@ -5,7 +5,7 @@ proponer cambios para que la revisión sea rápida.
 
 ## Antes de empezar
 
-- Revisa las [incidencias](https://github.com/DevOpsel-Technology/Devsel-Trivia/issues)
+- Revisa las [incidencias](https://github.com/DevOpsel-Tech/Devsel-Trivia/issues)
   abiertas y cerradas para no duplicar trabajo.
 - Para cambios grandes, abre antes una incidencia y comenta la idea.
 - No incluyas credenciales, claves ni datos personales en el código, los
