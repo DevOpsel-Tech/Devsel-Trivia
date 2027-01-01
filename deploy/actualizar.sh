@@ -42,10 +42,10 @@ dc() (
   export COMPOSE_FILE
   docker compose -p trivia "$@"
 )
-# La composición debe tomar la versión de APP_VERSION; si no, no se toca nada.
+# La composición debe tomar la versión de TRIVIA_DEPLOY_SHA; si no, no se toca nada.
 for name in backend frontend; do
-  APP_VERSION=$new dc config --images "$name" | grep -Fxq "$base-$name:$new" ||
-    die "La composición no usa APP_VERSION para $name"
+  TRIVIA_DEPLOY_SHA=$new dc config --images "$name" | grep -Fxq "$base-$name:$new" ||
+    die "La composición no usa TRIVIA_DEPLOY_SHA para $name"
 done
 docker exec trivia-postgres-1 sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >/dev/null || die "PostgreSQL no responde"
 for name in backend frontend; do docker pull -q "$base-$name:$new" >/dev/null; done
@@ -58,7 +58,7 @@ mv "$dump.tmp" "$dump"
 
 # Si algo falla desde aquí, queda PAUSA y no se reintenta solo.
 printf '%s %s %s\n' "$new" "$old" "$dump" >PAUSA
-APP_VERSION=$new dc up -d --no-deps --no-build --pull never backend frontend
+TRIVIA_DEPLOY_SHA=$new dc up -d --no-deps --no-build --pull never backend frontend
 ok=
 i=0
 while [ "$i" -lt 60 ]; do
@@ -68,12 +68,5 @@ while [ "$i" -lt 60 ]; do
   sleep 3
 done
 [ -n "$ok" ] || die "La versión $new no responde. Anterior: $old. Copia: $dump"
-# Guardar la versión para que un "compose up" manual no vuelva a la anterior.
-env="$dir/.env"
-if [ -f "$env" ] && grep -q '^APP_VERSION=' "$env"; then
-  sed -i "s/^APP_VERSION=.*/APP_VERSION=$new/" "$env"
-else
-  printf '\nAPP_VERSION=%s\n' "$new" >>"$env"
-fi
 mv PAUSA ultima-actualizacion
 echo "Actualizado $new"

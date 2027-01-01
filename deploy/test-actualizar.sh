@@ -16,11 +16,11 @@ docker() {
     *'compose.project.config_files'*) echo "$root/app/compose.yml" ;;
     *'compose.project"'*) echo trivia ;;
     *Config.Image*) echo "ghcr.io/devopsel-tech/devsel-trivia-backend:$(cat "$root/running")" ;;
-    *"config --images "*) [ ! -f "$root/fixed" ] && echo "ghcr.io/devopsel-tech/devsel-trivia-${*: -1}:$APP_VERSION" ;;
+    *"config --images "*) [ ! -f "$root/fixed" ] && echo "ghcr.io/devopsel-tech/devsel-trivia-${*: -1}:$TRIVIA_DEPLOY_SHA" ;;
     *pg_isready*) return 0 ;;
     *pg_dump*) echo dump ;;
     *pg_restore*) grep -q dump ;;
-    *"up -d --no-deps --no-build --pull never backend frontend") echo "$APP_VERSION" >"$root/running" ;;
+    *"up -d --no-deps --no-build --pull never backend frontend") echo "$TRIVIA_DEPLOY_SHA" >"$root/running" ;;
     "exec trivia-backend-1 node "*) [ ! -f "$root/sick" ] ;;
     *State.Running*) echo true ;;
     *) echo "Operación inesperada $*" >&2; return 2 ;;
@@ -29,7 +29,6 @@ docker() {
 sleep() { :; }
 export -f docker sleep
 run() { bash "$root/s/actualizar.sh" aplicar >/dev/null 2>&1; }
-echo "APP_VERSION=$old" >"$root/app/.env"
 echo "$old" >"$root/running"
 touch "$root/fixed"
 if run; then exit 1; fi
@@ -37,7 +36,7 @@ test "$(cat "$root/running")" = "$old"
 rm "$root/fixed"
 run
 test "$(cat "$root/running")" = "$new"
-grep -qx "APP_VERSION=$new" "$root/app/.env"
+grep -q "^$new " "$root/s/ultima-actualizacion"
 test -n "$(ls "$root/s/backups")"
 echo "$old" >"$root/running"
 touch "$root/sick"
